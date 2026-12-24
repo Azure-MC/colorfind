@@ -44,14 +44,23 @@ public class GameManager {
         return true;
     }
 
-    public static void stopGame(MinecraftServer server) {
+    public static boolean stopGame(MinecraftServer server) {
+        if (state == RoundState.IDLE || state == RoundState.FINISHED) {
+            return false;
+        }
+
         state = RoundState.IDLE;
         targetColor = null;
         roundClaimed = false;
+        totalRounds = 0;
+        currentRound = 0;
         ticksRemaining = 0;
-        roundStartItemCounts.clear();
-        broadcast(server, "§c[ColorFind] §fGame stopped.");
+        scores.clear();
+        playerNames.clear();
         resetRoundTracking();
+        
+        broadcast(server, "§c[ColorFind] §fGame stopped.");
+        return true;
     }
 
     /** Picks the next target color and begins the spinning countdown before gameplay starts. */
