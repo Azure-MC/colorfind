@@ -1,0 +1,331 @@
+[
+  {
+    "id": "red",
+    "displayName": "RED",
+    "colorCode": "§c",
+    "contains": [
+      "red_",
+      "crimson",
+      "redstone",
+      "brick",
+      "tnt",
+      "poppy",
+      "rose",
+      "beetroot",
+      "melon_slice",
+      "sweet_berries",
+      "magma_cream",
+      "fire_charge"
+    ],
+    "exclude": [
+      "redstone_lamp",
+      "comparator",
+      "repeater",
+      "nether_brick"
+    ],
+    "exact": [
+      "apple",
+      "nether_wart",
+      "red_mushroom",
+      "red_mushroom_block",
+      "fermented_spider_eye"
+    ]
+  },
+  {
+    "id": "orange",
+    "displayName": "ORANGE",
+    "colorCode": "§6",
+    "contains": [
+      "orange_",
+      "pumpkin",
+      "copper",
+      "acacia",
+      "terracotta",
+      "carrot",
+      "honey",
+      "blaze"
+    ],
+    "exclude": [
+      "oxidized_",
+      "exposed_copper",
+      "weathered_copper",
+      "golden_carrot"
+    ],
+    "exact": [
+      "raw_copper",
+      "copper_ingot",
+      "copper_block",
+      "magma_block",
+      "jack_o_lantern"
+    ]
+  },
+  {
+    "id": "yellow",
+    "displayName": "YELLOW",
+    "colorCode": "§e",
+    "contains": [
+      "yellow_",
+      "gold",
+      "honeycomb",
+      "sponge",
+      "glowstone",
+      "hay_block",
+      "dandelion",
+      "sunflower",
+      "ochre_froglight"
+    ],
+    "exclude": [
+      "nether_gold_ore",
+      "deepslate_gold_ore",
+      "gold_ore"
+    ],
+    "exact": [
+      "raw_gold",
+      "raw_gold_block",
+      "gold_ingot",
+      "gold_nugget",
+      "gold_block",
+      "golden_apple",
+      "enchanted_golden_apple",
+      "golden_carrot",
+      "clock",
+      "bell"
+    ]
+  },
+  {
+    "id": "green",
+    "displayName": "GREEN",
+    "colorCode": "§a",
+    "contains": [
+      "green_",
+      "lime_",
+      "leaves",
+      "moss",
+      "cactus",
+      "emerald",
+      "bamboo",
+      "kelp",
+      "vine",
+      "fern",
+      "azalea",
+      "frogspawn"
+    ],
+    "exclude": [
+      "dead_bush",
+      "dried_kelp",
+      "cherry_leaves",
+      "pale_oak_leaves"
+    ],
+    "exact": [
+      "grass_block",
+      "short_grass",
+      "tall_grass",
+      "lily_pad",
+      "melon",
+      "slime_ball",
+      "slime_block",
+      "emerald_ore",
+      "deepslate_emerald_ore",
+      "emerald_block",
+      "poisonous_potato"
+    ]
+  },
+  {
+    "id": "blue",
+    "displayName": "BIRU",
+    "colorCode": "§9",
+    "contains": [
+      "blue_",
+      "cyan_",
+      "light_blue_",
+      "lapis",
+      "diamond",
+      "prismarine",
+      "ice",
+      "warped_",
+      "cornflower",
+      "sculk"
+    ],
+    "exclude": [
+      "packed_ice",
+      "blue_ice"
+    ],
+    "exact": [
+      "water_bucket",
+      "diamond_ore",
+      "deepslate_diamond_ore",
+      "diamond_block",
+      "lapis_lazuli",
+      "lapis_block",
+      "heart_of_the_sea"
+    ]
+  },
+  {
+    "id": "purple",
+    "displayName": "UNGU",
+    "colorCode": "§5",
+    "contains": [
+      "purple_",
+      "magenta_",
+      "amethyst",
+      "purpur",
+      "chorus",
+      "shulker",
+      "allium"
+    ],
+    "exclude": [],
+    "exact": [
+      "crying_obsidian",
+      "ender_pearl",
+      "ender_eye",
+      "dragon_breath",
+      "respawn_anchor"
+    ]
+  },
+  {
+    "id": "gray",
+    "displayName": "ABU-ABU",
+    "colorCode": "§7",
+    "contains": [
+      "gray_",
+      "light_gray_",
+      "stone",
+      "cobblestone",
+      "andesite",
+      "iron",
+      "gravel",
+      "tuff",
+      "chain",
+      "anvil"
+    ],
+    "exclude": [
+      "redstone",
+      "glowstone",
+      "sandstone",
+      "lodestone",
+      "dripstone_block",
+      "pointed_dripstone",
+      "blackstone",
+      "end_stone"
+    ],
+    "exact": [
+      "raw_iron",
+      "raw_iron_block",
+      "iron_ingot",
+      "iron_nugget",
+      "iron_block",
+      "flint",
+      "clay_ball",
+      "cauldron",
+      "hopper"
+    ]
+  },
+  {
+    "id": "black",
+    "displayName": "HITAM",
+    "colorCode": "§8",
+    "contains": [
+      "black_",
+      "obsidian",
+      "coal",
+      "basalt",
+      "deepslate",
+      "blackstone",
+      "wither"
+    ],
+    "exclude": [
+      "crying_obsidian",
+      "deepslate_coal_ore",
+      "coal_ore"
+    ],
+    "exact": [
+      "coal_block",
+      "charcoal",
+      "ink_sac",
+      "glow_ink_sac",
+      "sculk_catalyst",
+      "sculk_shrieker"
+    ]
+  },
+  {
+    "id": "brown",
+    "displayName": "COKLAT",
+    "colorCode": "§4",
+    "contains": [
+      "brown_",
+      "dirt",
+      "oak_log",
+      "oak_planks",
+      "spruce",
+      "dark_oak",
+      "mud",
+      "soul_sand",
+      "soul_soil",
+      "cocoa"
+    ],
+    "exclude": [
+      "coarse_dirt",
+      "rooted_dirt",
+      "mud_bricks"
+    ],
+    "exact": [
+      "brown_mushroom",
+      "brown_mushroom_block",
+      "cookie",
+      "leather",
+      "rabbit_hide",
+      "book",
+      "writable_book"
+    ]
+  },
+  {
+    "id": "pink",
+    "displayName": "PINK",
+    "colorCode": "§d",
+    "contains": [
+      "pink_",
+      "cherry",
+      "peony",
+      "coral"
+    ],
+    "exclude": [
+      "dead_"
+    ],
+    "exact": [
+      "melon_seeds",
+      "glistering_melon_slice",
+      "pink_petals",
+      "salmon"
+    ]
+  },
+  {
+    "id": "white",
+    "displayName": "PUTIH",
+    "colorCode": "§f",
+    "contains": [
+      "white_",
+      "snow",
+      "quartz",
+      "calcite",
+      "bone",
+      "diorite",
+      "birch_log",
+      "birch_planks",
+      "paper",
+      "lily_of_the_valley"
+    ],
+    "exclude": [
+      "snowball",
+      "soul_lantern"
+    ],
+    "exact": [
+      "sugar",
+      "egg",
+      "milk_bucket",
+      "feather",
+      "string",
+      "cobweb",
+      "iron_door"
+    ]
+  }
+]

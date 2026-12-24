@@ -1,6 +1,6 @@
 {
 	"required": true,
-	"package": "azuremc.colorfind.mixin",
+	"package": "colorfind.azure.mc.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
 		"ExampleMixin"

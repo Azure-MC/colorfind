@@ -1,52 +1,46 @@
 package colorfind.azure.mc.command;
 
-import colorfind.azure.mc.game.RoundState;
+import colorfind.azure.mc.game.GameManager;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.minecraft.command.CommandRegistryAccess;
-import net.minecraft.server.command.CommandManager;
-import net.minecraft.server.command.ServerCommandSource;
-import net.minecraft.text.Text;
+import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
 
-import java.util.function.Supplier;
+public class ColorFindCommand {
 
-public class ColorFindCommand{
-    private static RoundState currentState = RoundState.IDLE;
-
-    public static void register(){
+    public static void register() {
         CommandRegistrationCallback.EVENT.register(ColorFindCommand::registerCommands);
     }
 
     private static void registerCommands(
-        CommandDispatcher<ServerCommandSource> dispatcher,
-        CommandRegistryAccess registryAccess,
-        CommandManager.RegistrationEnvironment environment
-    ) {
+            CommandDispatcher<CommandSourceStack> dispatcher,
+            CommandBuildContext registryAccess,
+            Commands.CommandSelection environment) {
         // Command start game : /colorfind start <rounds>
         dispatcher.register(
-            CommandManager.literal("colorfind")
-                .then(CommandManager.literal("start"))  
-                    .then(CommandManager.argument("rounds", IntegerArgumentType.integer(1, 20)))
-                        .executes(ctx -> {
-                            int rounds = IntegerArgumentType.getInteger(ctx, "rounds");
-                            ServerCommandSource source = ctx.getSource();
+                Commands.literal("colorfind")
+                        .then(Commands.literal("start")
+                                .then(Commands.argument("rounds", IntegerArgument.integer(1, 20))
+                                        .executes(ctx -> {
+                                            int rounds = IntegerArgument.getInteger(ctx, "rounds");
+                                            CommandSourceStack source = ctx.getSource();
 
-                            if (currentState != RoundState.IDLE && currentState != RoundState.FINISHED) {
-                                source.sendFeedback(
-                                    (Supplier<Text>) () -> Text.literal("The game is still ongoing!"),
-                                    false
-                                );
-                                return 0;
-                            }
+                                            if (!GameManager.startGame(source.getServer(), rounds)) {
+                                                source.sendSuccess(
+                                                        () -> Component.literal("The game is still ongoing!"),
+                                                        false);
+                                                return 0;
+                                            }
 
-                            currentState = RoundState.SPINNING;
-                            source.sendFeedback(
-                                (Supplier<Text>) () -> Text.literal("Color Find start for " + rounds + " rounds."),
-                            );
-                            return 1;
-                        })  
-        )
+                                            source.sendSuccess(
+                                                    () -> Component
+                                                            .literal("Color Find start for " + rounds + " rounds."),
+                                                    false);
+                                            return 1;
+                                        }))));
     }
 }
