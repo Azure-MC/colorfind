@@ -29,6 +29,7 @@ public final class ColorCatalog {
     private ColorCatalog() {
     }
 
+    /** Loads and validates color rules from the JSON resource, falling back to an empty list on error. */
     public static synchronized void reload() {
         String resolvedPath = PRIMARY_RESOURCE_PATH;
         InputStream stream = ColorCatalog.class.getResourceAsStream(PRIMARY_RESOURCE_PATH);
@@ -97,6 +98,7 @@ public final class ColorCatalog {
         return colors;
     }
 
+    /** Returns a random loaded color entry, or null if the catalog is empty. */
     public static ColorEntry pickRandom() {
         List<ColorEntry> list = colors;
         if (list.isEmpty()) {

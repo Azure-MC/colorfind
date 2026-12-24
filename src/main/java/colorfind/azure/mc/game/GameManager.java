@@ -30,6 +30,7 @@ public class GameManager {
         return state;
     }
 
+    /** Starts a new match and resets scores and round state; returns false if a game is already running. */
     public static boolean startGame(MinecraftServer server, int rounds) {
         if (state != RoundState.IDLE && state != RoundState.FINISHED) {
             return false;
@@ -50,8 +51,10 @@ public class GameManager {
         ticksRemaining = 0;
         roundStartItemCounts.clear();
         broadcast(server, "§c[ColorFind] §fGame stopped.");
+        resetRoundTracking();
     }
 
+    /** Picks the next target color and begins the spinning countdown before gameplay starts. */
     private static void startNextRound(MinecraftServer server) {
         ColorEntry picked = ColorCatalog.pickRandom();
         if (picked == null) {
@@ -67,8 +70,10 @@ public class GameManager {
         state = RoundState.SPINNING;
         ticksRemaining = 60; // 3s spin animated (20 tick = 1s)
         broadcast(server, "§e[ColorFind] §fRound " + currentRound + "/" + totalRounds + " - Spinning color...");
+        resetRoundTracking();
     }
 
+    /** Advances the round state machine (spinning -> playing -> round end) once per server tick. */
     public static void onServerTick(MinecraftServer server) {
         if (state == RoundState.IDLE || state == RoundState.FINISHED)
             return;
@@ -105,6 +110,7 @@ public class GameManager {
         }
     }
 
+    /** Captures each player's starting inventory counts so pre-existing items cannot score immediately. */
     private static void snapshotInventories(MinecraftServer server) {
         roundStartItemCounts.clear();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -124,6 +130,7 @@ public class GameManager {
         return counts;
     }
 
+    /** Checks whether any player gained a new item matching the target color above their round baseline. */
     private static void checkPlayerItemDrops(MinecraftServer server) {
         if (roundClaimed || targetColor == null) {
             return;
@@ -162,6 +169,7 @@ public class GameManager {
         }
     }
 
+    /** Awards the current round point if the acquired stack matches the target color. */
     public static void onItemAcquired(MinecraftServer server, ServerPlayer player, ItemStack stack) {
         if (state != RoundState.PLAYING || roundClaimed || targetColor == null) {
             return;
@@ -188,6 +196,7 @@ public class GameManager {
         ticksRemaining = 80; // Wait 4s before next round
     }
 
+    /** Ends the match and broadcasts the top 5 players ordered by score. */
     private static void finishGame(MinecraftServer server) {
         state = RoundState.FINISHED;
         roundStartItemCounts.clear();
@@ -215,4 +224,21 @@ public class GameManager {
         server.getPlayerList().broadcastSystemMessage(Component.literal(msg), true);
     }
 
+    private static final Map<UUID, int[]> lastInventoryCounts = new HashMap<>();
+
+    public static boolean isPlaying() {
+        return state == RoundState.PLAYING && !roundClaimed && targetColor != null;
+    }
+
+    public static void resetRoundTracking() {
+        lastInventoryCounts.clear();
+    }
+
+    public static int[] getLastCounts(UUID playerId) {
+        return lastInventoryCounts.get(playerId);
+    }
+
+    public static void setLastCounts(UUID playerId, int[] counts) {
+        lastInventoryCounts.put(playerId, counts);
+    }
 }

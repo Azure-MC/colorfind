@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+/** Immutable color definition loaded from JSON with normalized lowercase matching rules. */
 public record ColorEntry(
     String id,
     String displayName,
@@ -21,6 +22,7 @@ public record ColorEntry(
         exact = normalizeList(exact);
     }
 
+    /** Returns true when required metadata is present and at least one match rule is defined. */
     public boolean isValid() {
         return !id.isEmpty() && !displayName.isEmpty() && !colorCode.isEmpty()
             && (!exact.isEmpty() || !contains.isEmpty());
