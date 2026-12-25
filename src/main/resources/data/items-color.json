@@ -55,6 +55,7 @@
       "spider_eye",
       "snifer_egg",
       "sweet_berries",
+      "target",
       "weeping_vines"
     ]
   },
@@ -80,8 +81,8 @@
       "acacia_wood",
       "acacia_leaves",
       "golden_carrot",
-      "oxidized_copper",
-      "weathered_copper"
+      "oxidized",
+      "weathered"
     ],
     "exact": [
       "bolt_armor_trim_smithing_template",
@@ -175,13 +176,13 @@
       "fern",
       "leaves",
       "moss",
-      "oxidized_copper",
+      "oxidized",
       "prismarine",
       "sapling",
       "sculk",
       "slime",
       "vine",
-      "weathered_copper"
+      "weathered "
     ],
     "exclude": [
       "cherry_leaves",
@@ -312,6 +313,7 @@
       "soul_lantern"
     ],
     "exact": [
+      "azure_bluet",
       "birch_log",
       "birch_wood",
       "cobweb",
@@ -325,9 +327,11 @@
       "milk_bucket",
       "music_disc_tears",
       "open_eyeblossom",
+      "oxeye_daisy",
       "sea_lantern",
       "string",
       "sugar",
+      "target",
       "wind_charge"
     ]
   },
@@ -394,13 +398,15 @@
       "mycelium",
       "observer",
       "painting",
-      "pale_log",
-      "pale_wood",
       "pale_moss_block",
+      "pale_oak_log",
       "pale_oak_leaves",
       "pale_oak_sapling",
+      "pale_oak_wood",
       "raw_iron",
-      "raw_iron_block"
+      "raw_iron_block",
+      "stripped_poplar_log",
+      "stripped_poplar_wood"
     ]
   },
   {

@@ -2,15 +2,28 @@ package colorfind.azure.mc.game;
 
 import colorfind.azure.mc.game.color.ColorCatalog;
 import colorfind.azure.mc.game.color.ColorEntry;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.projectile.FireworkRocketEntity;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.FireworkExplosion;
+import net.minecraft.world.item.component.Fireworks;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import it.unimi.dsi.fastutil.ints.IntList;
 
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -96,6 +109,7 @@ public class GameManager {
                 if (randomPreview != null) {
                     broadcastActionBar(server,
                             "§7Rolling: " + randomPreview.colorCode() + "§l" + randomPreview.displayName());
+                    playSoundToAll(server, SoundEvents.NOTE_BLOCK_HAT.value(), 0.7f, 1.2f);
                 }
             }
 
@@ -104,6 +118,7 @@ public class GameManager {
                 ticksRemaining = 0;
                 snapshotInventories(server);
                 broadcastFindHud(server);
+                playSoundToAll(server, SoundEvents.NOTE_BLOCK_PLING.value(), 1.0f, 1.5f);
                 broadcast(server, "§a[ColorFind] §fGet the item that is " + targetColor.colorCode() + "§l"
                         + targetColor.displayName() + "§f!");
             }
@@ -203,6 +218,7 @@ public class GameManager {
         }
     }
 
+    // Player get item function
     private static void awardRoundPoint(MinecraftServer server, ServerPlayer player, ItemStack matchedStack) {
         roundClaimed = true;
         roundStartItemCounts.clear();
@@ -213,8 +229,10 @@ public class GameManager {
         scores.put(uuid, newScore);
 
         String itemName = matchedStack != null ? matchedStack.getItemName().getString() : "item";
-        broadcast(server, "§a[ColorFind] §f" + player.getName().getString() + " got §l" +
+        broadcast(server, "§a[ColorFind] §f" + player.getName().getString() + " got §l"
                 + targetColor.colorCode() + itemName + "§r§f (+1 poin, total: " + newScore + ")!");
+
+        playSoundToAll(server, SoundEvents.PLAYER_LEVELUP, 1.0f, 1.1f);
 
         state = RoundState.ROUND_END;
         ticksRemaining = 80; // Wait 4s before next round
@@ -232,21 +250,85 @@ public class GameManager {
             return;
         }
 
-        scores.entrySet().stream()
-                .sorted(Map.Entry.<UUID, Integer>comparingByValue(Comparator.reverseOrder()))
-                .limit(5)
-                .forEach(entry -> {
-                    String name = playerNames.getOrDefault(entry.getKey(), "Unknown");
-                    broadcast(server, "§e- " + name + ": §a" + entry.getValue() + " poin");
-                });
+        // Get top 5 player
+        List<Map.Entry<UUID, Integer>> sorted = scores.entrySet().stream()
+            .sorted(Map.Entry.<UUID, Integer>comparingByValue(Comparator.reverseOrder()))
+            .limit(5)
+            .toList();
+
+        for (Map.Entry<UUID, Integer> entry : sorted) {
+            String name = playerNames.getOrDefault(entry.getKey(), "Unknown");
+            broadcast(server, "§e- " + name + ": §a" + entry.getValue() + " poin");
+        }
+
+        // Winner function, spawn firework at the winner
+        UUID winnerId = sorted.getFirst().getKey();
+        ServerPlayer winner = server.getPlayerList().getPlayer(winnerId);
+        playSoundToAll(server, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE.value(), 1.0f, 1.0f);
+        if (winner != null) {
+            spawnWinnerFireworks(winner);
+        }
     }
 
+    // Show broadcast message function
     private static void broadcast(MinecraftServer server, String msg) {
         server.getPlayerList().broadcastSystemMessage(Component.literal(msg), false);
     }
 
     private static void broadcastActionBar(MinecraftServer server, String msg) {
         server.getPlayerList().broadcastSystemMessage(Component.literal(msg), true);
+    }
+
+    // Sound function
+    private static void playSoundToAll(MinecraftServer server, SoundEvent sound, float volume, float pitch) {
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            player.connection.send(new ClientboundSoundPacket(
+                    BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound),
+                    SoundSource.PLAYERS,
+                    player.getX(),
+                    player.getY(),
+                    player.getZ(),
+                    volume,
+                    pitch,
+                    player.level().getRandom().nextLong()));
+        }
+    }
+
+    // Firework function
+    private static void spawnWinnerFireworks(ServerPlayer winner) {
+        if (!(winner.level() instanceof ServerLevel level)) {
+            return;
+        }
+
+        int[][] offsets = {
+            { 1, 0 },
+            { -1, 1 },
+            { 0, -1 }
+        };
+        int[] colors = { 0xFF5555, 0xFFAA00, 0x55FF55 };
+
+        for (int i = 0; i < offsets.length; i++) {
+            ItemStack fireworkStack = createFireworkStack(colors[i]);
+            double x = winner.getX() + offsets[i][0];
+            double y = winner.getY() + 0.5;
+            double z = winner.getZ() + offsets[i][1];
+
+            FireworkRocketEntity rocket = new FireworkRocketEntity(level, x, y, z, fireworkStack);
+            level.addFreshEntity(rocket);
+        }
+    }
+
+    private static ItemStack createFireworkStack(int colorRgb) {
+        ItemStack stack = new ItemStack(Items.FIREWORK_ROCKET);
+        FireworkExplosion explosion = new FireworkExplosion(
+                FireworkExplosion.Shape.LARGE_BALL,
+                IntList.of(colorRgb),
+                IntList.of(0xFFFFFF),
+                true,
+                true
+        );
+        stack.set(DataComponents.FIREWORKS, new Fireworks(1, List.of(explosion)));
+        return stack;
     }
 
     private static final Map<UUID, int[]> lastInventoryCounts = new HashMap<>();
