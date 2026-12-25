@@ -57,6 +57,7 @@ public class GameManager {
         ticksRemaining = 0;
         scores.clear();
         playerNames.clear();
+        roundStartItemCounts.clear();
         resetRoundTracking();
         
         broadcast(server, "§c[ColorFind] §fGame stopped.");

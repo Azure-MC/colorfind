@@ -3,7 +3,7 @@
 	"id": "colorfind",
 	"version": "${version}",
 	"name": "Color Find Game",
-	"description": "Multiplayer color-hunting minigame (/colorfind start <rounds>). Spin through 11 colors, race to break matching items for +1 point, and track live scores across Java and Bedrock servers.",
+	"description": "Multiplayer color-hunting minigame. Spin through 11 colors, race to break matching items for +1 point. Game command: /colorfind",
 	"authors": [
 		"dndyprd"
 	],
