@@ -60,7 +60,7 @@ public class GameManager {
         roundStartItemCounts.clear();
         resetRoundTracking();
         
-        broadcast(server, "§c[ColorFind] §fGame stopped.");
+        broadcastActionBar(server, "");
         return true;
     }
 
@@ -101,12 +101,17 @@ public class GameManager {
 
             if (ticksRemaining <= 0) {
                 state = RoundState.PLAYING;
+                ticksRemaining = 0;
                 snapshotInventories(server);
-                broadcastActionBar(server, "§fTarget: " + targetColor.colorCode() + "§l" + targetColor.displayName());
+                broadcastFindHud(server);
                 broadcast(server, "§a[ColorFind] §fGet the item that is " + targetColor.colorCode() + "§l"
                         + targetColor.displayName() + "§f!");
             }
         } else if (state == RoundState.PLAYING) {
+            ticksRemaining++;
+            if (ticksRemaining % 20 == 0) {
+                broadcastFindHud(server);
+            }
             checkPlayerItemDrops(server);
         } else if (state == RoundState.ROUND_END) {
             ticksRemaining--;
@@ -118,6 +123,15 @@ public class GameManager {
                 }
             }
         }
+    }
+
+    /** Display color to be searched in action bar **/
+    private static void broadcastFindHud(MinecraftServer server) {
+        if (targetColor == null) return;
+
+        String hud = "§fFIND: "
+                + targetColor.colorCode() + "§l" + targetColor.displayName() + " §f| Round " + currentRound + "/" + totalRounds;
+        broadcastActionBar(server, hud);
     }
 
     /** Captures each player's starting inventory counts so pre-existing items cannot score immediately. */
@@ -199,8 +213,8 @@ public class GameManager {
         scores.put(uuid, newScore);
 
         String itemName = matchedStack != null ? matchedStack.getItemName().getString() : "item";
-        broadcast(server, "§a[ColorFind] §f" + player.getName().getString() + " got " + itemName + " ("
-                + targetColor.colorCode() + targetColor.displayName() + "§f) (+1 poin, total: " + newScore + ")!");
+        broadcast(server, "§a[ColorFind] §f" + player.getName().getString() + " got §l" +
+                + targetColor.colorCode() + itemName + "§r§f (+1 poin, total: " + newScore + ")!");
 
         state = RoundState.ROUND_END;
         ticksRemaining = 80; // Wait 4s before next round
@@ -210,7 +224,8 @@ public class GameManager {
     private static void finishGame(MinecraftServer server) {
         state = RoundState.FINISHED;
         roundStartItemCounts.clear();
-        broadcast(server, "§6§l=== Final Score COLORFIND ===");
+        broadcastActionBar(server, "");
+        broadcast(server, "§6§l====| Final Score ColorFind |====");
 
         if (scores.isEmpty()) {
             broadcast(server, "§fNo one get a score.");

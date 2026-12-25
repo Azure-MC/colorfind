@@ -30,13 +30,13 @@ public class ColorFindCommand {
 
                                             if (!GameManager.startGame(source.getServer(), rounds)) {
                                                 source.sendSuccess(
-                                                        () -> Component.literal("§c[ColorFind] §fThe game is still ongoing! Use /colorfind stop first."),
+                                                        () -> Component.literal("§e[ColorFind] §fThe game is still ongoing! Use /colorfind stop"),
                                                         false);
                                                 return 0;
                                             }
 
                                             source.sendSuccess(
-                                                    () -> Component.literal("§c[ColorFind] §fGame start for " + rounds + " rounds."),
+                                                    () -> Component.literal("§b[ColorFind] §fGame start for " + rounds + " rounds."),
                                                     false);
                                             return 1;
                                         })))
@@ -53,7 +53,7 @@ public class ColorFindCommand {
                                     }
 
                                     source.sendSuccess(
-                                            () -> Component.literal("§c[ColorFind] §fGame stopped. You can run /colorfind start <rounds> again."),
+                                            () -> Component.literal("§c[ColorFind] §fGame stopped. Use /colorfind start <rounds> to start new game."),
                                             false);
                                     return 1;
                                 })));

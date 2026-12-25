@@ -18,8 +18,7 @@ import java.util.Random;
 
 public final class ColorCatalog {
     private static final Logger LOGGER = LoggerFactory.getLogger("colorfind");
-    private static final String PRIMARY_RESOURCE_PATH = "/data/colorfind/items-color.json";
-    private static final String FALLBACK_RESOURCE_PATH = "/data/items-color.json";
+    private static final String RESOURCE_PATH = "/data/items-color.json";
     private static final Gson GSON = new Gson();
     private static final Type COLOR_LIST_TYPE = new TypeToken<List<ColorEntry>>() {}.getType();
     private static final Random RANDOM = new Random();
@@ -31,20 +30,9 @@ public final class ColorCatalog {
 
     /** Loads and validates color rules from the JSON resource, falling back to an empty list on error. */
     public static synchronized void reload() {
-        String resolvedPath = PRIMARY_RESOURCE_PATH;
-        InputStream stream = ColorCatalog.class.getResourceAsStream(PRIMARY_RESOURCE_PATH);
+        InputStream stream = ColorCatalog.class.getResourceAsStream(RESOURCE_PATH);
         if (stream == null) {
-            resolvedPath = FALLBACK_RESOURCE_PATH;
-            stream = ColorCatalog.class.getResourceAsStream(FALLBACK_RESOURCE_PATH);
-            if (stream != null) {
-                LOGGER.warn("[ColorFind] '{}' not found; loaded from fallback path '{}'.",
-                    PRIMARY_RESOURCE_PATH, FALLBACK_RESOURCE_PATH);
-            }
-        }
-
-        if (stream == null) {
-            LOGGER.error("[ColorFind] Color config not found at '{}' or '{}'. Using empty catalog fallback.",
-                PRIMARY_RESOURCE_PATH, FALLBACK_RESOURCE_PATH);
+            LOGGER.error("[ColorFind] Color config not found at '{}'. Using empty catalog fallback.", RESOURCE_PATH);
             colors = List.of();
             return;
         }
@@ -53,7 +41,7 @@ public final class ColorCatalog {
              InputStreamReader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
             List<ColorEntry> parsed = GSON.fromJson(reader, COLOR_LIST_TYPE);
             if (parsed == null || parsed.isEmpty()) {
-                LOGGER.error("[ColorFind] Color config '{}' is empty. Using empty catalog fallback.", resolvedPath);
+                LOGGER.error("[ColorFind] Color config '{}' is empty. Using empty catalog fallback.", RESOURCE_PATH);
                 colors = List.of();
                 return;
             }
@@ -62,7 +50,7 @@ public final class ColorCatalog {
             for (int i = 0; i < parsed.size(); i++) {
                 ColorEntry raw = parsed.get(i);
                 if (raw == null) {
-                    LOGGER.warn("[ColorFind] Skipping null color entry at index {} in '{}'.", i, resolvedPath);
+                    LOGGER.warn("[ColorFind] Skipping null color entry at index {} in '{}'.", i, RESOURCE_PATH);
                     continue;
                 }
                 // Re-construct to guarantee Gson-deserialized fields pass through record normalization.
@@ -76,7 +64,7 @@ public final class ColorCatalog {
                 );
                 if (!normalized.isValid()) {
                     LOGGER.warn("[ColorFind] Skipping invalid color entry at index {} (id='{}') in '{}'.",
-                        i, normalized.id(), resolvedPath);
+                        i, normalized.id(), RESOURCE_PATH);
                     continue;
                 }
                 valid.add(normalized);
@@ -84,12 +72,12 @@ public final class ColorCatalog {
 
             colors = List.copyOf(valid);
             if (colors.isEmpty()) {
-                LOGGER.error("[ColorFind] No valid color entries found in '{}'. Using empty catalog fallback.", resolvedPath);
+                LOGGER.error("[ColorFind] No valid color entries found in '{}'. Using empty catalog fallback.", RESOURCE_PATH);
             } else {
-                LOGGER.info("[ColorFind] Loaded {} color entries from '{}'.", colors.size(), resolvedPath);
+                LOGGER.info("[ColorFind] Loaded {} color entries from '{}'.", colors.size(), RESOURCE_PATH);
             }
         } catch (Exception e) {
-            LOGGER.error("[ColorFind] Failed to parse '{}'. Using empty catalog fallback.", resolvedPath, e);
+            LOGGER.error("[ColorFind] Failed to parse '{}'. Using empty catalog fallback.", RESOURCE_PATH, e);
             colors = List.of();
         }
     }
