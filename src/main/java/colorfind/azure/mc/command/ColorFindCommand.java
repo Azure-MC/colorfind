@@ -1,7 +1,10 @@
 package colorfind.azure.mc.command;
 
 import colorfind.azure.mc.game.GameManager;
+
+import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
+
 import net.minecraft.commands.arguments.IntegerArgument;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandBuildContext;
@@ -21,6 +24,21 @@ public class ColorFindCommand {
             Commands.CommandSelection environment) {
         dispatcher.register(
                 Commands.literal("colorfind")
+                        // Command info game : /colorfind info
+                        .then(Commands.literal("info")
+                                .executes(ctx -> {
+                                        CommandSourceStack src = ctx.getSource();
+
+                                        src.sendSystemMessage(Component.literal(
+                                                "§b§l====| ColorFind Info |====\n"
+                                                + "§fMC: §e26.4.1 (Fabric)\n\n"
+                                                + "§l§fCommands:\n"
+                                                + " §f/colorfind start <rounds> §7- Start match \n"
+                                                + " §f/colorfind stop §7- Stop match\n"
+                                                + " §f/colorfind info §7- Show this info\n"
+                                        ));
+                                        return Command.SINGLE_SUCCESS;
+                                }))
                         // Command start game : /colorfind start <rounds>
                         .then(Commands.literal("start")
                                 .then(Commands.argument("rounds", IntegerArgument.integer(1, 20))
