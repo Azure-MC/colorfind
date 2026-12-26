@@ -24,11 +24,15 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import it.unimi.dsi.fastutil.ints.IntList;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class GameManager {
     private static RoundState state = RoundState.IDLE;
@@ -41,6 +45,8 @@ public class GameManager {
     private static final Map<UUID, Integer> scores = new HashMap<>();
     private static final Map<UUID, String> playerNames = new HashMap<>();
     private static final Map<UUID, Map<Item, Integer>> roundStartItemCounts = new HashMap<>();
+    private static final Set<String> usedColors = new HashSet<>();
+    private static String lastRoundColorId = null;
 
     public static RoundState getState() {
         return state;
@@ -56,6 +62,8 @@ public class GameManager {
         scores.clear();
         playerNames.clear();
         roundStartItemCounts.clear();
+        usedColors.clear();
+        lastRoundColorId = null;
         startNextRound(server);
         return true;
     }
@@ -74,15 +82,18 @@ public class GameManager {
         scores.clear();
         playerNames.clear();
         roundStartItemCounts.clear();
+        usedColors.clear();
+        lastRoundColorId = null;
         resetRoundTracking();
+        RoundTeleporter.reset();
         
         broadcastActionBar(server, "");
         return true;
     }
 
-    /** Picks the next target color and begins the spinning countdown before gameplay starts. */
+    /** Picks the next target color (avoiding duplicates within the current pool cycle) and starts spinning. */
     private static void startNextRound(MinecraftServer server) {
-        ColorEntry picked = ColorCatalog.pickRandom();
+        ColorEntry picked = pickNextColor();
         if (picked == null) {
             state = RoundState.IDLE;
             targetColor = null;
@@ -94,9 +105,41 @@ public class GameManager {
         roundStartItemCounts.clear();
         targetColor = picked;
         state = RoundState.SPINNING;
-        ticksRemaining = 60; // 3s spin animated (20 tick = 1s)
+        ticksRemaining = 80; // 4s spin animated (20 tick = 1s)
+        RoundTeleporter.teleportPlayers(server, server.overworld()); // Random TP at start of new round
+        StarterKit.applyToAll(server);
+        
         broadcast(server, "§e[ColorFind] §fRound " + currentRound + "/" + totalRounds + " - Spinning color...");
         resetRoundTracking();
+    }
+
+    /** Selects a random unused color, resetting the pool cycle once all colors have been used. */
+    private static ColorEntry pickNextColor() {
+        List<ColorEntry> allColors = ColorCatalog.getColors();
+        if (allColors.isEmpty()) {
+            return null;
+        }
+
+        List<ColorEntry> available = new ArrayList<>();
+        for (ColorEntry entry : allColors) {
+            if (!usedColors.contains(entry.id())) {
+                available.add(entry);
+            }
+        }
+
+        if (available.isEmpty()) {
+            usedColors.clear();
+            for (ColorEntry entry : allColors) {
+                if (allColors.size() <= 1 || !entry.id().equals(lastRoundColorId)) {
+                    available.add(entry);
+                }
+            }
+        }
+
+        ColorEntry picked = available.get(ThreadLocalRandom.current().nextInt(available.size()));
+        usedColors.add(picked.id());
+        lastRoundColorId = picked.id();
+        return picked;
     }
 
     /** Advances the round state machine (spinning -> playing -> round end) once per server tick. */
@@ -238,18 +281,21 @@ public class GameManager {
         playSoundToAll(server, SoundEvents.PLAYER_LEVELUP, 1.0f, 1.1f);
 
         state = RoundState.ROUND_END;
-        ticksRemaining = 80; // Wait 4s before next round
+        ticksRemaining = (currentRound >= totalRounds) ? 20 : 100; // Wait 1s after last round, 5s otherwise
     }
 
     /** Ends the match and broadcasts the top 5 players ordered by score. */
     private static void finishGame(MinecraftServer server) {
         state = RoundState.FINISHED;
         roundStartItemCounts.clear();
+        usedColors.clear();
+        lastRoundColorId = null;
         broadcastActionBar(server, "");
         broadcast(server, "§6§l====| Final Score ColorFind |====");
 
         if (scores.isEmpty()) {
             broadcast(server, "§fNo one get a score.");
+            RoundTeleporter.reset();
             return;
         }
 
@@ -278,6 +324,7 @@ public class GameManager {
         if (winner != null) {
             spawnWinnerFireworks(winner);
         }
+        RoundTeleporter.reset();
     }
 
     // Show broadcast message function
@@ -311,14 +358,18 @@ public class GameManager {
         }
 
         int[][] offsets = {
-            { 1, 0 },
-            { -1, 1 },
-            { 0, -1 }
+            { 2, -1 },
+            { -2, 2 },
+            { 2, -2 },
+            { 2, 2 },
+            { -2, -1 }
         };
-        int[] colors = { 0xFF5555, 0xFFAA00, 0x55FF55 };
+        int[] colors = { 0xFF5555, 0xFFAA00, 0x55FF55, 0x55FFFF, 0xFF55FF };
+        int[] fadeColors = { 0xFFFF55, 0xFFFFFF, 0x55FFAA, 0x5555FF, 0xFFAAAA };
+        int[] flights = { 1, 2, 1, 2, 1 };
 
         for (int i = 0; i < offsets.length; i++) {
-            ItemStack fireworkStack = createFireworkStack(colors[i]);
+            ItemStack fireworkStack = createFireworkStack(colors[i], fadeColors[i], flights[i]);
             double x = winner.getX() + offsets[i][0];
             double y = winner.getY() + 0.5;
             double z = winner.getZ() + offsets[i][1];
@@ -328,16 +379,16 @@ public class GameManager {
         }
     }
 
-    private static ItemStack createFireworkStack(int colorRgb) {
+    private static ItemStack createFireworkStack(int colorRgb, int fadeColorRgb, int flight) {
         ItemStack stack = new ItemStack(Items.FIREWORK_ROCKET);
         FireworkExplosion explosion = new FireworkExplosion(
                 FireworkExplosion.Shape.LARGE_BALL,
                 IntList.of(colorRgb),
-                IntList.of(0xFFFFFF),
+                IntList.of(fadeColorRgb),
                 true,
                 true
         );
-        stack.set(DataComponents.FIREWORKS, new Fireworks(1, List.of(explosion)));
+        stack.set(DataComponents.FIREWORKS, new Fireworks(flight, List.of(explosion)));
         return stack;
     }
 

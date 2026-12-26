@@ -376,7 +376,10 @@
       "nether",
       "poplar_log",
       "poplar_wood",
-      "spore"
+      "spore",
+      "stone_axe",
+      "stone_pickaxe",
+      "stone_sword"
     ],
     "exact": [
       "acacia_wood",
@@ -427,9 +430,6 @@
       "wither"
     ],
     "exclude": [
-      "crying_obsidian",
-      "coal_ore",
-      "deepslate_coal_ore",
       "music_disc_creator",
       "music_disc_creator_music_box",
       "music_disc_pigstep",
@@ -489,7 +489,6 @@
       "brown_mushroom_block",
       "book",
       "bundle",
-      "bread",
       "chest",
       "cookie",
       "cooked_beef",
@@ -512,6 +511,7 @@
       "rabbit_hide",
       "rail",
       "saddle",
+      "shears",
       "soul_sand",
       "soul_soil",
       "writable_book"
