@@ -472,6 +472,7 @@
       "soul_soil",
       "spruce",
       "stew",
+      "stick",
       "wooden"
     ],
     "exclude": [
@@ -495,6 +496,7 @@
       "cooked_chicken",
       "cooked_mutton",
       "cooked_porkchop",
+      "dead_bush",
       "decorated_pot",
       "flower_pot",
       "fishing_rod",
@@ -533,7 +535,6 @@
     ],
     "exclude": [
       "dead_brain_coral",
-      "cherry_wood",
       "mangrove_leaves",
       "mangrove_propagule",
       "mangrove_roots",

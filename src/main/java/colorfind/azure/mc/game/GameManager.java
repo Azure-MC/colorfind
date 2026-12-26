@@ -2,6 +2,9 @@ package colorfind.azure.mc.game;
 
 import colorfind.azure.mc.game.color.ColorCatalog;
 import colorfind.azure.mc.game.color.ColorEntry;
+import colorfind.azure.mc.game.ui.TotalWinsSidebar;
+import colorfind.azure.mc.game.ui.TotalWinsStore;
+
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -261,8 +264,15 @@ public class GameManager {
             broadcast(server, "§e- " + name + ": §a" + entry.getValue() + " poin");
         }
 
-        // Winner function, spawn firework at the winner
-        UUID winnerId = sorted.getFirst().getKey();
+        // Winner function, update total wins & spawn firework
+        Map.Entry<UUID, Integer> topEntry = sorted.get(0);
+        UUID winnerId = topEntry.getKey();
+        String winnerName = playerNames.getOrDefault(winnerId, "Unknown");
+
+        
+        TotalWinsStore.addWin(winnerId, winnerName);
+        TotalWinsSidebar.refresh(server);
+
         ServerPlayer winner = server.getPlayerList().getPlayer(winnerId);
         playSoundToAll(server, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE.value(), 1.0f, 1.0f);
         if (winner != null) {
