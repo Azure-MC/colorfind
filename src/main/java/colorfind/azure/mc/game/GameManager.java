@@ -44,12 +44,14 @@ public class GameManager {
     private static int ticksRemaining = 0;
     private static boolean roundClaimed = false;
     private static ColorEntry targetColor = null;
+    private static String lastRoundColorId = null;
 
     private static final Map<UUID, Integer> scores = new HashMap<>();
     private static final Map<UUID, String> playerNames = new HashMap<>();
     private static final Map<UUID, Map<Item, Integer>> roundStartItemCounts = new HashMap<>();
     private static final Set<String> usedColors = new HashSet<>();
-    private static String lastRoundColorId = null;
+    private static final Set<Item> currentMatchUsedItems = new HashSet<>();
+    private static final Set<Item> previousMatchUsedItems = new HashSet<>();
 
     public static RoundState getState() {
         return state;
@@ -277,6 +279,9 @@ public class GameManager {
         if (state != RoundState.PLAYING || roundClaimed || targetColor == null) {
             return;
         }
+        if (!isItemAllowedForMatch(stack.getItem())) {
+            return;
+        }
         if (ColorCatalog.matchesItem(stack, targetColor)) {
             awardRoundPoint(server, player, stack);
         }
@@ -284,6 +289,9 @@ public class GameManager {
 
     // Player get item function
     private static void awardRoundPoint(MinecraftServer server, ServerPlayer player, ItemStack matchedStack) {
+        if (matchedStack != null && !matchedStack.isEmpty()) {
+            currentMatchUsedItems.add(matchedStack.getItem());
+        }
         roundClaimed = true;
         roundStartItemCounts.clear();
 
@@ -314,6 +322,11 @@ public class GameManager {
         lastRoundColorId = null;
         broadcastActionBar(server, "");
         broadcast(server, Lang.tr("game.final_header"));
+
+        // Reset used items when match ends
+        previousMatchUsedItems.clear();
+        previousMatchUsedItems.addAll(currentMatchUsedItems);
+        currentMatchUsedItems.clear();
 
         if (scores.isEmpty()) {
             broadcast(server, Lang.tr("game.no_scores"));
@@ -411,6 +424,14 @@ public class GameManager {
         );
         stack.set(DataComponents.FIREWORKS, new Fireworks(flight, List.of(explosion)));
         return stack;
+    }
+
+    // Exclusive item match
+    private static boolean isItemAllowedForMatch(Item item) {
+        if (!ColorFindConfig.noRepeatItems) {
+            return true;
+        }
+        return !previousMatchUsedItems.contains(item);
     }
 
     private static final Map<UUID, int[]> lastInventoryCounts = new HashMap<>();

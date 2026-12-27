@@ -98,7 +98,8 @@ public class ColorFindCommand {
                                                         ColorFindConfig.clearInventory,
                                                         ColorFindConfig.starterKit,
                                                         ColorFindConfig.defaultRounds,
-                                                        ColorFindConfig.language
+                                                        ColorFindConfig.language,
+                                                        ColorFindConfig.noRepeatItems
                                                 )
                                         ));
                                         return Command.SINGLE_SUCCESS;
@@ -146,6 +147,16 @@ public class ColorFindCommand {
                                                 ColorFindConfig.defaultRounds = IntegerArgument.getInteger(ctx, "value");
                                                 ColorFindConfig.save();
                                                 ctx.getSource().sendSystemMessage(Component.literal(Lang.tr("config.updated", "defaultRounds", ColorFindConfig.defaultRounds)));
+                                                return Command.SINGLE_SUCCESS;
+                                        }))
+                                )
+                                // Command exclusive item : /colorfind config noRepeatItems <value>
+                                .then(Commands.literal("noRepeatItems")
+                                        .then(Commands.argument("value", BooleanArgument.bool()).executes(ctx -> {
+                                                ColorFindConfig.noRepeatItems = BooleanArgument.getBool(ctx, "value");
+                                                ColorFindConfig.save();
+                                                ctx.getSource().sendSystemMessage(Component.literal(
+                                                        Lang.tr("config.updated", "noRepeatItems", ColorFindConfig.noRepeatItems)));
                                                 return Command.SINGLE_SUCCESS;
                                         }))
                                 )

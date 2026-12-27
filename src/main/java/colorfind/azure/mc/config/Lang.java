@@ -43,7 +43,8 @@ public final class Lang {
                 + "§fclearInventory: §b%s\n"
                 + "§fstarterKit: §b%s\n"
                 + "§fdefaultRounds: §b%s\n"
-                + "§flang: §b%s");
+                + "§flang: §b%s\n"
+                + "§fnoRepeatItems: §b%s");
         EN.put("game.no_colors", "§c[ColorFind] §fNo colors loaded from items-color.json.");
         EN.put("round.spinning", "§e[ColorFind] §fRound %d/%d - Spinning color...");
         EN.put("hud.rolling", "§7Rolling: %s");
@@ -91,7 +92,8 @@ public final class Lang {
                 + "§fclearInventory: §b%s\n"
                 + "§fstarterKit: §b%s\n"
                 + "§fdefaultRounds: §b%s\n"
-                + "§flang: §b%s");
+                + "§flang: §b%s\n"
+                + "§fnoRepeatItems: §b%s");
         ID.put("game.no_colors", "§c[ColorFind] §fTidak ada warna yang dimuat dari items-color.json.");
         ID.put("round.spinning", "§e[ColorFind] §fRonde %d/%d - Mengacak warna...");
         ID.put("hud.rolling", "§7Mengacak: %s");

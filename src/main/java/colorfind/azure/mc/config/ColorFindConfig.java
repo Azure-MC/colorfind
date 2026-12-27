@@ -17,6 +17,7 @@ public final class ColorFindConfig {
     public static boolean firework = true;
     public static boolean clearInventory = true;
     public static boolean starterKit = true;
+    public static boolean noRepeatItems = false;
     public static int defaultRounds = 10;
 
     private static final class Data {
@@ -25,6 +26,7 @@ public final class ColorFindConfig {
         boolean firework = true;
         boolean clearInventory = true;
         boolean starterKit = true;
+        boolean noRepeatItems = false;
         int defaultRounds = 10;
     }
 
@@ -58,6 +60,7 @@ public final class ColorFindConfig {
         d.firework = firework;
         d.clearInventory = clearInventory;
         d.starterKit = starterKit;
+        d.noRepeatItems = noRepeatItems;
         d.defaultRounds = defaultRounds;
         try {
             Files.createDirectories(FILE.getParent());
