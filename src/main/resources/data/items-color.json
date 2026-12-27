@@ -302,6 +302,7 @@
       "bone",
       "calcite",
       "diorite",
+      "iron",
       "lily_of_the_valley",
       "paper",
       "pale_oak",
@@ -310,6 +311,7 @@
     ],
     "exclude": [
       "pale_oak_wood",
+      "raw_iron",
       "soul_lantern"
     ],
     "exact": [
@@ -322,8 +324,6 @@
       "feather",
       "ghast_tear",
       "heavy_weighted_pressure_plate",
-      "iron_door",
-      "iron_trapdoor",
       "milk_bucket",
       "music_disc_tears",
       "open_eyeblossom",
@@ -510,6 +510,8 @@
       "rabbit_foot",
       "rabbit_hide",
       "rail",
+      "raw_iron",
+      "raw_iron_block",
       "saddle",
       "shears",
       "soul_sand",

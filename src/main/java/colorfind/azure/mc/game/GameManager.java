@@ -31,6 +31,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -157,7 +158,7 @@ public class GameManager {
                 if (randomPreview != null) {
                     broadcastActionBar(server, Lang.tr(
                             "hud.rolling",
-                            randomPreview.colorCode() + "§l" + randomPreview.displayName()
+                            randomPreview.colorCode() + "§l" + colorDisplayName(randomPreview)
                     ));
                     playSoundToAll(server, SoundEvents.NOTE_BLOCK_HAT.value(), 0.7f, 1.2f);
                 }
@@ -171,7 +172,7 @@ public class GameManager {
                 playSoundToAll(server, SoundEvents.NOTE_BLOCK_PLING.value(), 1.0f, 1.5f);
                 broadcast(server, Lang.tr(
                         "round.find_prompt",
-                        targetColor.colorCode() + "§l" + targetColor.displayName() + "§f"
+                        targetColor.colorCode() + "§l" + colorDisplayName(targetColor) + "§f"
                 ));
             }
         } else if (state == RoundState.PLAYING) {
@@ -198,11 +199,18 @@ public class GameManager {
 
         String hud = Lang.tr(
                 "hud.find",
-                targetColor.colorCode() + "§l" + targetColor.displayName(),
+                targetColor.colorCode() + "§l" + colorDisplayName(targetColor),
                 currentRound,
                 totalRounds
         );
         broadcastActionBar(server, hud);
+    }
+
+    private static String colorDisplayName(ColorEntry entry) {
+        String key = "color." + entry.id();
+        String localized = Lang.tr(key);
+        String name = localized.equals(key) ? entry.displayName() : localized;
+        return name.toUpperCase(Locale.ROOT);
     }
 
     /** Captures each player's starting inventory counts so pre-existing items cannot score immediately. */
