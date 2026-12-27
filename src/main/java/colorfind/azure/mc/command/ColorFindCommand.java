@@ -104,8 +104,15 @@ public class ColorFindCommand {
                                                 )
                                         ));
                                         return Command.SINGLE_SUCCESS;
-                                })
-
+                                })                        
+                                // Command show config help : /colorfind config help
+                                .then(Commands.literal("help")
+                                        .executes(ctx -> {
+                                                ctx.getSource().sendSystemMessage(Component.literal(
+                                                        Lang.tr("config.help")
+                                                ));
+                                                return Command.SINGLE_SUCCESS;
+                                        }))
                                 // Command show sidebar : /colorfind config sidebar <value>
                                 .then(Commands.literal("sidebar")
                                         .then(Commands.argument("value", BooleanArgument.bool()).executes(ctx -> {
