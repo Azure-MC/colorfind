@@ -1,5 +1,7 @@
 package colorfind.azure.mc.game;
 
+import colorfind.azure.mc.config.ColorFindConfig;
+import colorfind.azure.mc.config.Lang;
 import colorfind.azure.mc.game.color.ColorCatalog;
 import colorfind.azure.mc.game.color.ColorEntry;
 import colorfind.azure.mc.game.ui.TotalWinsSidebar;
@@ -86,7 +88,7 @@ public class GameManager {
         lastRoundColorId = null;
         resetRoundTracking();
         RoundTeleporter.reset();
-        
+
         broadcastActionBar(server, "");
         return true;
     }
@@ -97,7 +99,7 @@ public class GameManager {
         if (picked == null) {
             state = RoundState.IDLE;
             targetColor = null;
-            broadcast(server, "§c[ColorFind] §fNo colors loaded from items-color.json.");
+            broadcast(server, Lang.tr("game.no_colors"));
             return;
         }
         currentRound++;
@@ -108,8 +110,8 @@ public class GameManager {
         ticksRemaining = 80; // 4s spin animated (20 tick = 1s)
         RoundTeleporter.teleportPlayers(server, server.overworld()); // Random TP at start of new round
         StarterKit.applyToAll(server);
-        
-        broadcast(server, "§e[ColorFind] §fRound " + currentRound + "/" + totalRounds + " - Spinning color...");
+
+        broadcast(server, Lang.tr("round.spinning", currentRound, totalRounds));
         resetRoundTracking();
     }
 
@@ -153,8 +155,10 @@ public class GameManager {
             if (ticksRemaining > 0 && ticksRemaining % 6 == 0) {
                 ColorEntry randomPreview = ColorCatalog.pickRandom();
                 if (randomPreview != null) {
-                    broadcastActionBar(server,
-                            "§7Rolling: " + randomPreview.colorCode() + "§l" + randomPreview.displayName());
+                    broadcastActionBar(server, Lang.tr(
+                            "hud.rolling",
+                            randomPreview.colorCode() + "§l" + randomPreview.displayName()
+                    ));
                     playSoundToAll(server, SoundEvents.NOTE_BLOCK_HAT.value(), 0.7f, 1.2f);
                 }
             }
@@ -165,8 +169,10 @@ public class GameManager {
                 snapshotInventories(server);
                 broadcastFindHud(server);
                 playSoundToAll(server, SoundEvents.NOTE_BLOCK_PLING.value(), 1.0f, 1.5f);
-                broadcast(server, "§a[ColorFind] §fGet the item that is " + targetColor.colorCode() + "§l"
-                        + targetColor.displayName() + "§f!");
+                broadcast(server, Lang.tr(
+                        "round.find_prompt",
+                        targetColor.colorCode() + "§l" + targetColor.displayName() + "§f"
+                ));
             }
         } else if (state == RoundState.PLAYING) {
             ticksRemaining++;
@@ -190,8 +196,12 @@ public class GameManager {
     private static void broadcastFindHud(MinecraftServer server) {
         if (targetColor == null) return;
 
-        String hud = "§fFIND: "
-                + targetColor.colorCode() + "§l" + targetColor.displayName() + " §f| Round " + currentRound + "/" + totalRounds;
+        String hud = Lang.tr(
+                "hud.find",
+                targetColor.colorCode() + "§l" + targetColor.displayName(),
+                currentRound,
+                totalRounds
+        );
         broadcastActionBar(server, hud);
     }
 
@@ -274,14 +284,18 @@ public class GameManager {
         int newScore = scores.getOrDefault(uuid, 0) + 1;
         scores.put(uuid, newScore);
 
-        String itemName = matchedStack != null ? matchedStack.getItemName().getString() : "item";
-        broadcast(server, "§a[ColorFind] §f" + player.getName().getString() + " got §l"
-                + targetColor.colorCode() + itemName + "§r§f (+1 poin, total: " + newScore + ")!");
+        String itemName = matchedStack != null ? matchedStack.getItemName().getString() : Lang.tr("item.fallback");
+        broadcast(server, Lang.tr(
+                "round.point_awarded",
+                player.getName().getString(),
+                targetColor.colorCode() + itemName + "§r§f",
+                newScore
+        ));
 
         playSoundToAll(server, SoundEvents.PLAYER_LEVELUP, 1.0f, 1.1f);
 
         state = RoundState.ROUND_END;
-        ticksRemaining = (currentRound >= totalRounds) ? 20 : 100; // Wait 1s after last round, 5s otherwise
+        ticksRemaining = (currentRound >= totalRounds) ? 20 : 120; // Wait 1s after last round, 6s otherwise
     }
 
     /** Ends the match and broadcasts the top 5 players ordered by score. */
@@ -291,10 +305,10 @@ public class GameManager {
         usedColors.clear();
         lastRoundColorId = null;
         broadcastActionBar(server, "");
-        broadcast(server, "§6§l====| Final Score ColorFind |====");
+        broadcast(server, Lang.tr("game.final_header"));
 
         if (scores.isEmpty()) {
-            broadcast(server, "§fNo one get a score.");
+            broadcast(server, Lang.tr("game.no_scores"));
             RoundTeleporter.reset();
             return;
         }
@@ -306,22 +320,21 @@ public class GameManager {
             .toList();
 
         for (Map.Entry<UUID, Integer> entry : sorted) {
-            String name = playerNames.getOrDefault(entry.getKey(), "Unknown");
-            broadcast(server, "§e- " + name + ": §a" + entry.getValue() + " poin");
+            String name = playerNames.getOrDefault(entry.getKey(), Lang.tr("player.unknown"));
+            broadcast(server, Lang.tr("game.score_entry", name, entry.getValue()));
         }
 
         // Winner function, update total wins & spawn firework
         Map.Entry<UUID, Integer> topEntry = sorted.get(0);
         UUID winnerId = topEntry.getKey();
-        String winnerName = playerNames.getOrDefault(winnerId, "Unknown");
+        String winnerName = playerNames.getOrDefault(winnerId, Lang.tr("player.unknown"));
 
-        
         TotalWinsStore.addWin(winnerId, winnerName);
         TotalWinsSidebar.refresh(server);
 
         ServerPlayer winner = server.getPlayerList().getPlayer(winnerId);
         playSoundToAll(server, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE.value(), 1.0f, 1.0f);
-        if (winner != null) {
+        if (winner != null && ColorFindConfig.firework) {
             spawnWinnerFireworks(winner);
         }
         RoundTeleporter.reset();

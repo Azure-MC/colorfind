@@ -1,5 +1,7 @@
 package colorfind.azure.mc.game.color;
 
+import colorfind.azure.mc.config.ColorFindConfig;
+import colorfind.azure.mc.config.Lang;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -11,9 +13,9 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Random;
 
 public final class ColorCatalog {
@@ -25,60 +27,37 @@ public final class ColorCatalog {
 
     private static volatile List<ColorEntry> colors = List.of();
 
-    private ColorCatalog() {
-    }
+    private ColorCatalog() {}
 
-    /** Loads and validates color rules from the JSON resource, falling back to an empty list on error. */
     public static synchronized void reload() {
-        InputStream stream = ColorCatalog.class.getResourceAsStream(RESOURCE_PATH);
-        if (stream == null) {
-            LOGGER.error("[ColorFind] Color config not found at '{}'. Using empty catalog fallback.", RESOURCE_PATH);
-            colors = List.of();
-            return;
-        }
-
-        try (InputStream in = stream;
-             InputStreamReader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
-            List<ColorEntry> parsed = GSON.fromJson(reader, COLOR_LIST_TYPE);
-            if (parsed == null || parsed.isEmpty()) {
-                LOGGER.error("[ColorFind] Color config '{}' is empty. Using empty catalog fallback.", RESOURCE_PATH);
+        try (InputStream in = ColorCatalog.class.getResourceAsStream(RESOURCE_PATH)) {
+            if (in == null) {
                 colors = List.of();
+                LOGGER.error("[ColorFind] Color config not found at '{}'.", RESOURCE_PATH);
+                return;
+            }
+            List<ColorEntry> parsed = GSON.fromJson(new InputStreamReader(in, StandardCharsets.UTF_8), COLOR_LIST_TYPE);
+            if (parsed == null || parsed.isEmpty()) {
+                colors = List.of();
+                LOGGER.error("[ColorFind] Color config '{}' is empty.", RESOURCE_PATH);
                 return;
             }
 
-            List<ColorEntry> valid = new ArrayList<>();
-            for (int i = 0; i < parsed.size(); i++) {
-                ColorEntry raw = parsed.get(i);
-                if (raw == null) {
-                    LOGGER.warn("[ColorFind] Skipping null color entry at index {} in '{}'.", i, RESOURCE_PATH);
-                    continue;
-                }
-                // Re-construct to guarantee Gson-deserialized fields pass through record normalization.
-                ColorEntry normalized = new ColorEntry(
-                    raw.id(),
-                    raw.displayName(),
-                    raw.colorCode(),
-                    raw.contains(),
-                    raw.exclude(),
-                    raw.exact()
-                );
-                if (!normalized.isValid()) {
-                    LOGGER.warn("[ColorFind] Skipping invalid color entry at index {} (id='{}') in '{}'.",
-                        i, normalized.id(), RESOURCE_PATH);
-                    continue;
-                }
-                valid.add(normalized);
-            }
+            List<ColorEntry> valid = parsed.stream()
+                    .filter(Objects::nonNull)
+                    .map(r -> new ColorEntry(r.id(), r.displayName(), r.colorCode(), r.contains(), r.exclude(), r.exact()))
+                    .filter(ColorEntry::isValid)
+                    .toList();
 
             colors = List.copyOf(valid);
             if (colors.isEmpty()) {
-                LOGGER.error("[ColorFind] No valid color entries found in '{}'. Using empty catalog fallback.", RESOURCE_PATH);
+                LOGGER.error("[ColorFind] No valid color entries in '{}'.", RESOURCE_PATH);
             } else {
-                LOGGER.info("[ColorFind] Loaded {} color entries from '{}'.", colors.size(), RESOURCE_PATH);
+                LOGGER.info("[ColorFind] Loaded {} color entries.", colors.size());
             }
         } catch (Exception e) {
-            LOGGER.error("[ColorFind] Failed to parse '{}'. Using empty catalog fallback.", RESOURCE_PATH, e);
             colors = List.of();
+            LOGGER.error("[ColorFind] Failed to parse '{}'.", RESOURCE_PATH, e);
         }
     }
 
@@ -86,44 +65,26 @@ public final class ColorCatalog {
         return colors;
     }
 
-    /** Returns a random loaded color entry, or null if the catalog is empty. */
     public static ColorEntry pickRandom() {
         List<ColorEntry> list = colors;
-        if (list.isEmpty()) {
-            return null;
-        }
-        return list.get(RANDOM.nextInt(list.size()));
+        return list.isEmpty() ? null : list.get(RANDOM.nextInt(list.size()));
     }
 
-    /**
-     * Match order: exact -> exclude (reject first) -> contains.
-     */
+    /** Returns localized color name if available in Lang, falling back to ColorEntry#displayName(). */
+    public static String displayName(ColorEntry entry) {
+        if (entry == null) return "";
+        String key = "color." + entry.id().toLowerCase(Locale.ROOT);
+        String translated = Lang.tr(key);
+        return translated.equals(key) ? entry.displayName() : translated;
+    }
+
+    /** Match order: exact -> exclude (reject first) -> contains. */
     public static boolean matchesItem(ItemStack stack, ColorEntry target) {
-        if (stack == null || stack.isEmpty() || target == null) {
-            return false;
-        }
+        if (stack == null || stack.isEmpty() || target == null) return false;
 
         String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().toLowerCase(Locale.ROOT);
-
-        // 1. exact match
-        if (target.exact().contains(path)) {
-            return true;
-        }
-
-        // 2. exclude match (reject before contains)
-        for (String excluded : target.exclude()) {
-            if (path.contains(excluded)) {
-                return false;
-            }
-        }
-
-        // 3. contains match
-        for (String keyword : target.contains()) {
-            if (path.contains(keyword)) {
-                return true;
-            }
-        }
-
-        return false;
+        if (target.exact().contains(path)) return true;
+        if (target.exclude().stream().anyMatch(path::contains)) return false;
+        return target.contains().stream().anyMatch(path::contains);
     }
 }
