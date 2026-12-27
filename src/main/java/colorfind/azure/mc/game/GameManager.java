@@ -64,11 +64,13 @@ public class GameManager {
         }
         totalRounds = rounds;
         currentRound = 0;
+        lastRoundColorId = null;
+
         scores.clear();
         playerNames.clear();
         roundStartItemCounts.clear();
         usedColors.clear();
-        lastRoundColorId = null;
+
         startNextRound(server);
         return true;
     }
@@ -80,15 +82,16 @@ public class GameManager {
 
         state = RoundState.IDLE;
         targetColor = null;
+        lastRoundColorId = null;
         roundClaimed = false;
         totalRounds = 0;
         currentRound = 0;
         ticksRemaining = 0;
+
         scores.clear();
         playerNames.clear();
         roundStartItemCounts.clear();
         usedColors.clear();
-        lastRoundColorId = null;
         resetRoundTracking();
         RoundTeleporter.reset();
 
@@ -257,7 +260,7 @@ public class GameManager {
             int size = inventory.getContainerSize();
             for (int i = 0; i < size; i++) {
                 ItemStack stack = inventory.getItem(i);
-                if (!stack.isEmpty() && ColorCatalog.matchesItem(stack, targetColor)) {
+                if (!stack.isEmpty() && ColorCatalog.matchesItem(stack, targetColor) && isItemAllowedForMatch(stack.getItem())) {
                     Item item = stack.getItem();
                     currentMatchingCounts.merge(item, stack.getCount(), Integer::sum);
                     sampleStacks.putIfAbsent(item, stack);

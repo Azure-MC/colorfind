@@ -1,32 +1,62 @@
 package colorfind.azure.mc.game;
 
+import colorfind.azure.mc.config.ColorFindConfig;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public final class StarterKit {
-    private StarterKit() {}
+    private static final int TARGET_BREAD_COUNT = 8;
 
-    /** Give starter kit to all player */
+    private StarterKit() {}
+    
     public static void applyToAll(MinecraftServer server) {
-        if (server == null) return;
+        if (!ColorFindConfig.starterKit) {
+            return;
+        }
+
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            apply(player);
+            Inventory inv = player.getInventory();
+
+            if (ColorFindConfig.clearInventory) {
+                inv.clearContent();
+                inv.add(new ItemStack(Items.STONE_PICKAXE));
+                inv.add(new ItemStack(Items.STONE_AXE));
+                inv.add(new ItemStack(Items.BREAD, TARGET_BREAD_COUNT));
+                continue;
+            }
+
+            giveIfMissing(inv, Items.STONE_PICKAXE);
+            giveIfMissing(inv, Items.STONE_AXE);
+            topUpBread(inv, TARGET_BREAD_COUNT);
         }
     }
 
-    /** Clear inventory & give 2 stone tools dan 8 bread*/
-    public static void apply(ServerPlayer player) {
-        player.getInventory().clearContent();
-        player.getInventory().add(new ItemStack(Items.STONE_PICKAXE));
-        player.getInventory().add(new ItemStack(Items.STONE_AXE));
-        player.getInventory().add(new ItemStack(Items.BREAD, 8));
+    private static void giveIfMissing(Inventory inv, Item item) {
+        if (!inv.contains(stack -> stack.is(item))) {
+            inv.add(new ItemStack(item));
+        }
+    }
 
-        // Reset hunger & saturation
-        player.getFoodData().setFoodLevel(20);
-        player.getFoodData().setSaturation(5.0f);
+    private static void topUpBread(Inventory inv, int targetCount) {
+        int currentBread = countItem(inv, Items.BREAD);
+        if (currentBread < targetCount) {
+            inv.add(new ItemStack(Items.BREAD, targetCount - currentBread));
+        }
+    }
 
-        player.inventoryMenu.broadcastChanges();
+    private static int countItem(Inventory inv, Item item) {
+        int total = 0;
+        int size = inv.getContainerSize();
+        for (int i = 0; i < size; i++) {
+            ItemStack stack = inv.getItem(i);
+            if (!stack.isEmpty() && stack.is(item)) {
+                total += stack.getCount();
+            }
+        }
+        return total;
     }
 }
