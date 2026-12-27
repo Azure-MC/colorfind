@@ -1,8 +1,10 @@
 package colorfind.azure.mc.game.ui;
 
+import colorfind.azure.mc.config.ColorFindConfig;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
@@ -25,6 +27,11 @@ public class TotalWinsSidebar {
         Objective existing = scoreboard.getObjective(OBJECTIVE_NAME);
         if (existing != null) {
             scoreboard.removeObjective(existing);
+        }
+
+        if (!ColorFindConfig.sidebar) {
+            hide(server, scoreboard);
+            return;
         }
 
         Objective objective = scoreboard.addObjective(
@@ -54,14 +61,42 @@ public class TotalWinsSidebar {
         }
     }
 
+    public static void hide(MinecraftServer server) {
+        if (server == null) return;
+        hide(server, server.getScoreboard());
+    }
+
+    private static void hide(MinecraftServer server, Scoreboard scoreboard) {
+        if (scoreboard.getDisplayObjective(DisplaySlot.SIDEBAR) != null) {
+            Objective sidebarObj = scoreboard.getDisplayObjective(DisplaySlot.SIDEBAR);
+            if (OBJECTIVE_NAME.equals(sidebarObj.getName())) {
+                scoreboard.setDisplayObjective(DisplaySlot.SIDEBAR, null);
+            }
+        }
+
+        Objective existing = scoreboard.getObjective(OBJECTIVE_NAME);
+        if (existing != null) {
+            scoreboard.removeObjective(existing);
+        }
+
+        for (int i = 0; i < MAX_LINES; i++) {
+            PlayerTeam team = scoreboard.getPlayerTeam(TEAM_PREFIX + i);
+            if (team != null) {
+                scoreboard.removePlayerTeam(team);
+            }
+        }
+    }
+
+    // Title leadeboard
     private static Component buildTitle() {
         MutableComponent colorPart = Component.literal("Color")
                 .withStyle(Style.EMPTY.withColor(0xFFFFFF).withBold(true));
         MutableComponent findPart = Component.literal("Find ")
                 .withStyle(Style.EMPTY.withColor(0x55FFFF).withBold(true));
         return colorPart.append(findPart);
-    }
+    }  
 
+    // Content leaderboard
     private static List<String> buildLines() {
         List<TotalWinsStore.Entry> top = TotalWinsStore.topEntries(5);
         List<String> lines = new ArrayList<>(MAX_LINES);
@@ -83,14 +118,13 @@ public class TotalWinsSidebar {
         }
         return lines;
     }
-
+    
     private static String trimName(String name, int maxLen) {
         if (name == null || name.isBlank()) return "Unknown";
         return name.length() <= maxLen ? name : name.substring(0, maxLen);
     }
 
     private static String uniqueHolder(int index) {
-        // Kombinasi invisible-style per baris agar selalu unik di scoreboard
         return "§" + Integer.toHexString(index & 0xF) + "§r§" + (index / 16);
     }
 }

@@ -3,6 +3,7 @@ package colorfind.azure.mc.command;
 import colorfind.azure.mc.config.ColorFindConfig;
 import colorfind.azure.mc.config.Lang;
 import colorfind.azure.mc.game.GameManager;
+import colorfind.azure.mc.game.ui.TotalWinsSidebar;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
@@ -110,7 +111,9 @@ public class ColorFindCommand {
                                         .then(Commands.argument("value", BooleanArgument.bool()).executes(ctx -> {
                                                 ColorFindConfig.sidebar = BooleanArgument.getBool(ctx, "value");
                                                 ColorFindConfig.save();
-                                                ctx.getSource().sendSystemMessage(Component.literal(Lang.tr("config.updated", "sidebar", ColorFindConfig.sidebar)));
+                                                TotalWinsSidebar.refresh(ctx.getSource().getServer());
+                                                ctx.getSource().sendSystemMessage(Component.literal(
+                                                        Lang.tr("config.updated", "sidebar", ColorFindConfig.sidebar)));
                                                 return Command.SINGLE_SUCCESS;
                                         }))
                                 )
